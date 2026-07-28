@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora DCA Profesional</title>
+    <!-- Tipografía Inter desde Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Iconos Lucide -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Librería para Gráficos -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Vinculación del archivo CSS -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <!-- LATERAL IZQUIERDO: SELECCIÓN DE ACTIVOS -->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="main-brand-icon">
+                    <i data-lucide="wallet-cards"></i>
+                </div>
+                <div>
+                    <h2>Calculadora DCA</h2>
+                    <p>Simula cómo cambiará tu precio promedio antes de realizar una compra.</p>
+                </div>
+            </div>
+
+            <div class="search-container">
+                <label for="buscar-activo">Selecciona un activo</label>
+                <div class="search-input-wrapper">
+                    <i data-lucide="search" class="search-icon"></i>
+                    <input type="text" id="buscar-activo" placeholder="Buscar activo...">
+                </div>
+            </div>
+
+            <!-- Lista de activos -->
+            <ul class="asset-list" id="lista-activos">
+                <!-- Los activos se renderizarán aquí dinámicamente -->
+            </ul>
+
+            <!-- Botón interactivo para agregar -->
+            <button class="btn-add-custom" id="btn-abrir-modal">
+                <i data-lucide="plus"></i> Agregar activo de mercado
+            </button>
+        </aside>
+
+        <!-- CONTENIDO PRINCIPAL -->
+        <main class="main-content">
+            
+            <!-- TARJETA SUPERIOR: ACTIVO SELECCIONADO -->
+            <section class="ticker-card" id="ticker-activo">
+                <div class="ticker-info">
+                    <div class="ticker-logo-container" id="activo-logo-box">
+                        <img id="activo-logo-img" src="" alt="Logo" class="hidden">
+                        <div id="activo-logo-fallback" class="ticker-logo-placeholder"></div>
+                    </div>
+                    <div>
+                        <div class="ticker-symbol-wrapper">
+                            <h1 id="activo-simbolo">BTC</h1>
+                            <span>/ USDT</span>
+                        </div>
+                        <p id="activo-nombre">Bitcoin</p>
+                    </div>
+                </div>
+                <div class="ticker-price-container">
+                    <span class="label">Precio actual</span>
+                    <div class="price-row">
+                        <span class="price" id="activo-precio">118,453.21</span>
+                        <span class="currency">USDT</span>
+                    </div>
+                    <span class="change positive" id="activo-cambio">+2.35% (24h)</span>
+                </div>
+                
+                <div class="ticker-chart-container">
+                    <div class="chart-wrapper">
+                        <canvas id="graficoTendencia"></canvas>
+                    </div>
+                    <div class="timeline-selectors">
+                        <span>1D</span>
+                        <span class="active">7D</span>
+                        <span>30D</span>
+                        <span>1A</span>
+                        <span>Todo</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECCIÓN CENTRAL: FORMULARIOS DE ENTRADA -->
+            <section class="calculator-grid">
+                
+                <!-- BLOQUE 1: MI POSICIÓN ACTUAL -->
+                <div class="card form-card">
+                    <div class="card-header">
+                        <span class="badge blue">1</span>
+                        <h3>Mi posición actual</h3>
+                    </div>
+                    <div class="input-group">
+                        <label for="cant-actual">Cantidad que poseo (<span class="asset-unit">BTC</span>)</label>
+                        <input type="number" id="cant-actual" placeholder="0.000000" step="any">
+                    </div>
+                    <div class="input-group">
+                        <label for="precio-actual">Precio promedio actual (USDT)</label>
+                        <input type="number" id="precio-actual" placeholder="0.00" step="any">
+                    </div>
+                    <div class="auto-calc-box">
+                        <span class="box-label">Capital invertido actual (USDT)</span>
+                        <div class="box-value" id="capital-actual">0.00</div>
+                        <span class="box-footer">(Cálculo automático) <i data-lucide="info" class="info-icon"></i></span>
+                    </div>
+                </div>
+
+                <!-- BLOQUE 2: NUEVA COMPRA -->
+                <div class="card form-card">
+                    <div class="card-header">
+                        <span class="badge blue">2</span>
+                        <h3>Nueva compra</h3>
+                    </div>
+                    <div class="input-group">
+                        <label for="cant-nueva">Cantidad a comprar (<span class="asset-unit">BTC</span>)</label>
+                        <div class="input-with-action">
+                            <input type="number" id="cant-nueva" placeholder="0.000000" step="any">
+                            <button type="button" class="btn-paste" id="btn-pegar">
+                                <i data-lucide="clipboard"></i> Pegar
+                            </button>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label for="precio-nuevo">Precio de compra (USDT)</label>
+                        <input type="number" id="precio-nuevo" placeholder="0.00" step="any">
+                    </div>
+                    <div class="auto-calc-box">
+                        <span class="box-label">Capital de la nueva compra (USDT)</span>
+                        <div class="box-value" id="capital-nuevo">0.00</div>
+                        <span class="box-footer">(Cálculo automático) <i data-lucide="info" class="info-icon"></i></span>
+                    </div>
+                </div>
+
+                <!-- BLOQUE 3: PROYECCIÓN DE COMPRA -->
+                <div class="card form-card">
+                    <div class="card-header">
+                        <span class="badge blue">3</span>
+                        <h3>PROYECCIÓN DE COMPRA</h3>
+                    </div>
+
+                    <div class="input-group">
+                        <label>Fuente del precio para el cálculo:</label>
+                        <div class="toggle-switch-container">
+                            <button type="button" class="toggle-btn-item active" id="btn-mkt">MERCADO ACTUAL</button>
+                            <button type="button" class="toggle-btn-item" id="btn-custom">PERSONALIZADO</button>
+                        </div>
+                    </div>
+
+                    <div class="two-cols">
+                        <div class="input-group">
+                            <label for="proj-invest">Monto a invertir (USDT)</label>
+                            <input type="number" id="proj-invest" placeholder="0.00" step="any">
+                        </div>
+                        <div class="input-group">
+                            <label for="proj-price">Precio proyectado (USDT)</label>
+                            <input type="number" id="proj-price" placeholder="0.00" step="any">
+                        </div>
+                    </div>
+
+                    <div class="green-dotted-box">
+                        <span class="box-sub-title">Cantidad estimada que puedes comprar:</span>
+                        <div class="box-main-qty"><span id="proj-result-btc">0.000000</span> <span class="asset-unit">BTC</span></div>
+                        <span class="box-calc-formula" id="proj-formula">0.00 ÷ 0.00 = 0.000000</span>
+                        <button type="button" class="btn-green-submit" id="btn-use-amount">
+                            <i data-lucide="arrow-left-right"></i> USAR ESTA CANTIDAD
+                        </button>
+                    </div>
+                </div>    
+            </section>
+
+            <!-- ACCIONES PRINCIPALES -->
+            <div class="action-buttons-row">
+                <button type="button" class="btn-main-action" id="btn-calcular-promedio">
+                    <i data-lucide="calculator"></i> Calcular nuevo promedio
+                </button>
+                <button type="button" class="btn-danger-action" id="btn-borrar-todo">
+                    <i data-lucide="trash-2"></i> Borrar todo
+                </button>
+            </div>
+
+            <!-- SECCIÓN INFERIOR: RESULTADOS -->
+            <section class="results-grid">
+                
+                <!-- TARJETA: NUEVO PRECIO PROMEDIO -->
+                <div class="card result-main-card">
+                    <span class="box-label text-green">Nuevo precio promedio</span>
+                    <div class="main-result-value">
+                        <span id="resultado-nuevo-promedio">0.00</span> <span class="currency">USDT</span>
+                    </div>
+                    <p class="reduction-label">Reducción del precio promedio</p>
+                    <div class="reduction-value positive" id="resultado-porcentaje-reduccion">
+                        <i data-lucide="arrow-down"></i> 0.00%
+                    </div>
+                </div>
+
+                <!-- TARJETA: COMPARATIVA VISUAL -->
+                <div class="card result-comparison-card">
+                    <h3>Comparación del precio promedio</h3>
+                    <div class="comparison-row">
+                        <div class="comparison-item">
+                            <span class="comp-label">Precio promedio actual</span>
+                            <div class="comp-value"><span id="comp-precio-antes">0.00</span> <span class="currency-sub">USDT</span></div>
+                            <span class="comp-meta">(Antes)</span>
+                        </div>
+                        <i data-lucide="arrow-right" class="comp-arrow"></i>
+                        <div class="comparison-item">
+                            <span class="comp-label">Nuevo precio promedio</span>
+                            <div class="comp-value"><span id="comp-precio-despues">0.00</span> <span class="currency-sub">USDT</span></div>
+                            <span class="comp-meta">(Después)</span>
+                        </div>
+                    </div>
+                    <div class="comparison-bar-container">
+                        <div class="comparison-bar-bg"></div>
+                        <div class="comparison-bar-fill" id="barra-progreso"></div>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- PIE DE PÁGINA -->
+            <footer class="app-footer">
+                <i data-lucide="info" class="info-icon"></i>
+                <p>Estos cálculos son una simulación. No constituyen asesoramiento financiero.</p>
+            </footer>
+
+        </main>
+    </div>
+
+    <!-- VENTANA MODAL EMERGENTE -->
+    <div class="modal-overlay hidden" id="modal-activo">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>Agregar activo de mercado</h3>
+                <button id="btn-cerrar-modal" class="btn-close"><i data-lucide="x"></i></button>
+            </div>
+            <form id="form-nuevo-activo">
+                <div class="input-group">
+                    <label for="nuevo-simbolo">Símbolo del Activo en Binance (Ej: ADA, MATIC, DOT, AVAX)</label>
+                    <input type="text" id="nuevo-simbolo" placeholder="Ej: ADA" required maxlength="7">
+                </div>
+                <div class="input-group">
+                    <label for="nuevo-nombre">Nombre de la moneda (Ej: Cardano)</label>
+                    <input type="text" id="nuevo-nombre" placeholder="Ej: Cardano" required>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-danger-action" id="btn-cancelar-modal">Cancelar</button>
+                    <button type="submit" class="btn-main-action">Buscar y conectar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- CARGA DE SCRIPTS -->
+    <script src="js/activos.js"></script>
+    <script src="js/script.js"></script>
+</body>
+</html>
